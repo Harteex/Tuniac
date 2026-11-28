@@ -40,6 +40,8 @@ protected:
 	BASS_CHANNELINFO	info;
 	HSTREAM				m_decodehandle;
 
+	bool				IsDownloadedTo(QWORD pos);
+
 public:
 	CBASSDecoder(void);
 	~CBASSDecoder(void);

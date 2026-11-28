@@ -140,7 +140,7 @@ Known limitations, deliberately left for later:
   file type under the resolved URL, which matches no library entry. Phase 4 will set this
   from Jellyfin's own data instead; mapping it back in `CCoreAudio::UpdateMetaData` is the
   alternative if needed.
-- **No seeking.** `bass_Plugin` opens every URL with `BASS_STREAM_BLOCK` (radio-style).
+- ~~**No seeking.**~~ Fixed in Phase 4 (seeking within the downloaded part). Was: `bass_Plugin` opens every URL with `BASS_STREAM_BLOCK` (radio-style).
   Jellyfin tracks are finite files and could be opened seekable; needs a way for the
   decoder to tell the two apart.
 - **"Allow untrusted HTTPS certificates" doesn't apply to playback** — BASS does its own
@@ -201,8 +201,24 @@ inside Tuniac**, i.e. the File menu item and `AddServiceTracks` themselves.
       plugins were loaded after the playlists were restored. Now loaded first (`fdb1a25`).
 - [ ] Track length from the decoder still doesn't reach the entry (Phase 3 note), but it's
       no longer needed: the length now comes from Jellyfin.
-- [ ] Seeking (BASS opens URLs with `BASS_STREAM_BLOCK`) — more noticeable now that these
-      look like normal tracks.
+- [x] Seeking, within what has downloaded so far. `bass_Plugin` no longer forces
+      `BASS_STREAM_BLOCK`: files of known length download whole (memory ≈ file size, ~40 MB for
+      a FLAC) and can be seeked; BASS still picks block mode itself for radio (unknown length).
+      `CBASSDecoder::SetPosition` now returns the real result and the position actually reached,
+      seeks to the millisecond instead of the whole second, and refuses a seek past the
+      download before BASS sees it (`IsDownloadedTo`, estimated from file offsets with a 2 %
+      margin) — for FLAC early in the download, BASS otherwise fails with `BASS_ERROR_ENDED`
+      and the track would skip. A refused seek leaves playback and the position display alone
+      and logs "Can't seek there yet". Tested against the demo server via the real DLL: MP3
+      (6 MB, whole file in <3 s) and FLAC (38 MB, ~7 s); radio still plays and ignores seeks.
+      `BASS_CONFIG_NET_SEEK` doesn't help (seeks never restart the download).
+      Limits: "Remember position" on startup / audio device reset seeks right after opening,
+      so a Jellyfin track starts from 0 there. Slow connections can only seek into what's
+      downloaded — a reader of our own with range requests (`BASS_StreamCreateFileUser`)
+      would fix both if it matters. Tried in Tuniac: works.
+- [ ] Test crossfade with Jellyfin tracks: two streams overlap, so two whole-file downloads
+      in memory at once, and the next track starts downloading only when the crossfade begins
+      (seeking right then hits the "not downloaded yet" case).
 - [ ] Search is on the UI thread; slow servers freeze the dialog until the timeout.
 - [ ] Composer isn't filled (Jellyfin has it under `People`, not a plain field).
 - [ ] Entries when logged out or the server is gone: currently kept, fail at play time

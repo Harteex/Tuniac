@@ -257,8 +257,10 @@ bool			CBASSDecoderPlugin::CanHandle(LPTSTR szSource)
 		{
 			// Room for service links resolved to "URL\r\nHeader: ...\r\n" with an auth token
 			char mbURL[4096];
+			// No BASS_STREAM_BLOCK: files of known length are downloaded whole so they can be
+			// seeked. BASS switches to block mode itself when the length is unknown (radio).
 			if (WideCharToMultiByte(CP_UTF8, 0, szSource, -1, mbURL, 4096, 0, 0) > 0)
-				hStreamID = BASS_StreamCreateURL(mbURL, 0, BASS_STREAM_DECODE | BASS_SAMPLE_FLOAT | BASS_STREAM_BLOCK, NULL, 0);
+				hStreamID = BASS_StreamCreateURL(mbURL, 0, BASS_STREAM_DECODE | BASS_SAMPLE_FLOAT, NULL, 0);
 			else
 				hStreamID = 0;
 

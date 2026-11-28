@@ -299,10 +299,61 @@ bool		CBASSDecoder::GetLength(unsigned long * MS)
 	return(true);
 }
 
+// Internet file streams can only seek within the part downloaded so far. Asking BASS
+// for more fails, and for some formats (FLAC early in the download) the failed seek
+// ends the stream, which would skip to the next track. So check first.
+bool		CBASSDecoder::IsDownloadedTo(QWORD pos)
+{
+	QWORD qwDownloaded	= BASS_StreamGetFilePosition(m_decodehandle, BASS_FILEPOS_DOWNLOAD);
+	QWORD qwEnd			= BASS_StreamGetFilePosition(m_decodehandle, BASS_FILEPOS_END);
+	QWORD qwStart		= BASS_StreamGetFilePosition(m_decodehandle, BASS_FILEPOS_START);
+	QWORD qwLength		= BASS_ChannelGetLength(m_decodehandle, BASS_POS_BYTE);
+
+	// Not a download (HLS, block mode), or finished: let BASS decide
+	if(qwDownloaded == (QWORD)-1 || qwEnd == (QWORD)-1 || qwStart == (QWORD)-1 || qwLength == (QWORD)-1 || qwLength == 0)
+		return true;
+	if(qwDownloaded >= qwEnd)
+		return true;
+
+	// Estimate the file offset of the target, with a margin for VBR and seek tables
+	double dFraction = (double)pos / (double)qwLength;
+	QWORD qwAudioBytes = qwEnd > qwStart ? qwEnd - qwStart : 0;
+	QWORD qwNeeded = qwStart + (QWORD)(dFraction * qwAudioBytes) + qwAudioBytes / 50 + 65536;
+
+	return qwDownloaded >= qwNeeded;
+}
+
 bool		CBASSDecoder::SetPosition(unsigned long * MS)
 {
-	DWORD pos = BASS_ChannelSeconds2Bytes(m_decodehandle,(*MS/1000));
-	BASS_ChannelSetPosition(m_decodehandle, pos, BASS_POS_BYTE);
+	// Live streams (radio) can't seek at all
+	if(m_bIsStream && dTime == LENGTH_STREAM)
+		return(false);
+
+	QWORD pos = BASS_ChannelSeconds2Bytes(m_decodehandle, *MS / 1000.0);
+
+	if(m_bIsStream && !IsDownloadedTo(pos))
+	{
+		if(m_pHelper)
+			m_pHelper->LogConsoleMessage((LPTSTR)TEXT("BASS"), (LPTSTR)TEXT("Can't seek there yet, that part of the stream hasn't downloaded."));
+		return(false);
+	}
+
+	if(!BASS_ChannelSetPosition(m_decodehandle, pos, BASS_POS_BYTE))
+	{
+		if(m_pHelper)
+		{
+			TCHAR szMessage[128];
+			StringCchPrintf(szMessage, 128, TEXT("Seek failed, BASS error %d."), BASS_ErrorGetCode());
+			m_pHelper->LogConsoleMessage((LPTSTR)TEXT("BASS"), szMessage);
+		}
+		return(false);
+	}
+
+	// Report where we actually landed
+	QWORD actual = BASS_ChannelGetPosition(m_decodehandle, BASS_POS_BYTE);
+	if(actual != (QWORD)-1)
+		*MS = (unsigned long)(BASS_ChannelBytes2Seconds(m_decodehandle, actual) * 1000.0);
+
 	return(true);
 }
 

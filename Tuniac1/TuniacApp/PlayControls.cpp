@@ -528,6 +528,15 @@ LRESULT CALLBACK CPlayControls::WndProc(HWND hWnd, UINT message, WPARAM wParam, 
 				unsigned long ulPosition = CCoreAudio::Instance()->GetPosition();
 				unsigned long ulSongLength = CCoreAudio::Instance()->GetLength();
 
+				//nothing loaded yet (selected at startup, opened on Play): show the library's length
+				if (ulSongLength == 0)
+				{
+					IPlaylist * pPlaylist = tuniacApp.m_PlaylistManager.GetActivePlaylist();
+					IPlaylistEntry * pIPE = pPlaylist ? pPlaylist->GetActiveEntry() : NULL;
+					if (pIPE)
+						ulSongLength = (unsigned long)pIPE->GetField(FIELD_PLAYBACKTIME);
+				}
+
 				float fProgress = 0.0f;
 				if (ulSongLength != 0)
 					fProgress = ((float)ulPosition / (float)ulSongLength);

@@ -3417,6 +3417,30 @@ bool	CTuniacApp::GetArt(LPTSTR szSource)
 //			1 = auto selected song from Tuniac logic(eg track ended and next track plays)
 
 
+//make an entry the active one without opening it (startup restore). Play opens it later:
+//ID_PLAYBACK_PLAY falls back to PlayEntry when nothing is loaded.
+bool	CTuniacApp::SelectEntry(IPlaylistEntry * pIPE)
+{
+	if(!pIPE)
+		return false;
+
+	if(m_Preferences.GetShowAlbumArt())
+		GetArt((LPTSTR)pIPE->GetField(FIELD_URL));
+
+	IPlaylist * pPlaylist = m_PlaylistManager.GetActivePlaylist();
+	if(!pPlaylist)
+		return false;
+
+	if (!pPlaylist->SetActiveNormalFilteredIndex(pPlaylist->GetNormalFilteredIndexforEntry(pIPE)))
+	{
+		IPlaylistEX * pPlaylistEX = (IPlaylistEX *)pPlaylist;
+		if (pPlaylistEX)
+			pPlaylistEX->SetActiveRealIndex(pPlaylistEX->GetRealIndexforEntry(pIPE));
+	}
+
+	return true;
+}
+
 bool	CTuniacApp::PlayEntry(IPlaylistEntry * pIPE, bool bStart, bool bAuto, bool bResetAudio, bool bRebuild)
 {
 	if(pIPE)

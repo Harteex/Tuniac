@@ -245,13 +245,16 @@ Play already handles a song that isn't loaded: `ID_PLAYBACK_PLAY` falls back to
 `PlayEntry(active entry, true, …)` when `CCoreAudio::Play()` fails. So startup only needs to
 select the entry and load its art.
 
-- [ ] Small helper that sets the active entry and loads album art without opening it; use
-      it in the restore blocks in `PlaylistManager.cpp` instead of `PlayEntry`.
-- [ ] Play controls show nothing for length/position until playing — show the library's
-      `FIELD_PLAYBACKTIME` while nothing is loaded.
-- [ ] Accept: seeking while stopped does nothing until Play; missing files are noticed at
-      Play rather than at startup; startup no longer adds a history entry.
-- [ ] Test with a local file, a radio stream and a Jellyfin entry (server up and down).
+- [x] `CTuniacApp::SelectEntry` sets the active entry and loads album art without opening
+      it; the eight restore calls in `PlaylistManager.cpp` (current and old library formats)
+      use it instead of `PlayEntry`. All play paths reach `CCoreAudio::Play()` through
+      `ID_PLAYBACK_PLAY` or `PlayEntry`, so the first Play opens the song.
+- [x] Play controls show the library's `FIELD_PLAYBACKTIME` as the length while nothing is
+      loaded (`CCoreAudio::GetLength()` returns 0 only when there is no stream).
+- [x] Accepted: seeking while stopped does nothing until Play; missing files are noticed at
+      Play rather than at startup; startup no longer adds a history entry or posts a song
+      change to plugins (they still get `PLUGINNOTIFY_SONGCHANGE_INIT`).
+- [x] Test with a local file, a radio stream and a Jellyfin entry (server up and down).
 
 Estimate: 30–60 lines.
 

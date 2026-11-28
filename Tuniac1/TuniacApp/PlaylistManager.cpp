@@ -313,7 +313,7 @@ bool			CPlaylistManager::LoadPlaylistLibrary(LPTSTR szLibraryFolder)
 				pPlaylist->ApplyFilter();
 				if (pPlaylist->CheckFilteredIndex(PLDH.ActiveIndex))
 				{
-					if (!tuniacApp.PlayEntry(pPlaylist->GetEntryAtNormalFilteredIndex(PLDH.ActiveIndex), false, false))
+					if (!tuniacApp.SelectEntry(pPlaylist->GetEntryAtNormalFilteredIndex(PLDH.ActiveIndex)))
 					{
 						pPlaylist->SetActiveNormalFilteredIndex(0);
 						pPlaylist->RebuildPlaylistArrays();
@@ -321,7 +321,7 @@ bool			CPlaylistManager::LoadPlaylistLibrary(LPTSTR szLibraryFolder)
 				}
 				else
 				{
-					tuniacApp.PlayEntry(pPlaylist->GetEntryAtNormalFilteredIndex(0), false, false);
+					tuniacApp.SelectEntry(pPlaylist->GetEntryAtNormalFilteredIndex(0));
 					pPlaylist->SetActiveNormalFilteredIndex(0);
 					pPlaylist->RebuildPlaylistArrays();
 				}
@@ -349,7 +349,7 @@ bool			CPlaylistManager::LoadPlaylistLibrary(LPTSTR szLibraryFolder)
 			m_LibraryPlaylist.ApplyFilter();
 			if (m_LibraryPlaylist.CheckFilteredIndex(PLDH.ActiveIndex))
 			{
-				if (!tuniacApp.PlayEntry(m_LibraryPlaylist.GetEntryAtNormalFilteredIndex(PLDH.ActiveIndex), false, false))
+				if (!tuniacApp.SelectEntry(m_LibraryPlaylist.GetEntryAtNormalFilteredIndex(PLDH.ActiveIndex)))
 				{
 					m_LibraryPlaylist.SetActiveNormalFilteredIndex(0);
 					m_LibraryPlaylist.RebuildPlaylistArrays();
@@ -357,7 +357,7 @@ bool			CPlaylistManager::LoadPlaylistLibrary(LPTSTR szLibraryFolder)
 			}
 			else
 			{
-				tuniacApp.PlayEntry(m_LibraryPlaylist.GetEntryAtNormalFilteredIndex(0), false, false);
+				tuniacApp.SelectEntry(m_LibraryPlaylist.GetEntryAtNormalFilteredIndex(0));
 				m_LibraryPlaylist.SetActiveNormalFilteredIndex(0);
 				m_LibraryPlaylist.RebuildPlaylistArrays();
 			}
@@ -530,12 +530,12 @@ bool			CPlaylistManager::LoadPlaylistLibrary(LPTSTR szLibraryFolder)
 				pPlaylist->ApplyFilter();
 				if(pPlaylist->CheckFilteredIndex(PLDH.ActiveIndex))
 				{
-					if(!tuniacApp.PlayEntry(pPlaylist->GetEntryAtNormalFilteredIndex(PLDH.ActiveIndex), false, false))
+					if(!tuniacApp.SelectEntry(pPlaylist->GetEntryAtNormalFilteredIndex(PLDH.ActiveIndex)))
 						pPlaylist->SetActiveNormalFilteredIndex(0);
 				}
 				else
 				{
-					if(!tuniacApp.PlayEntry(pPlaylist->GetEntryAtNormalFilteredIndex(0), false, false))
+					if(!tuniacApp.SelectEntry(pPlaylist->GetEntryAtNormalFilteredIndex(0)))
 						pPlaylist->SetActiveNormalFilteredIndex(0);
 				}
 				pPlaylist->RebuildPlaylistArrays();
@@ -565,12 +565,12 @@ bool			CPlaylistManager::LoadPlaylistLibrary(LPTSTR szLibraryFolder)
 			m_LibraryPlaylist.ApplyFilter();
 			if(m_LibraryPlaylist.CheckFilteredIndex(PLDH.ActiveIndex))
 			{
-				if(!tuniacApp.PlayEntry(m_LibraryPlaylist.GetEntryAtNormalFilteredIndex(PLDH.ActiveIndex), false, false))
+				if(!tuniacApp.SelectEntry(m_LibraryPlaylist.GetEntryAtNormalFilteredIndex(PLDH.ActiveIndex)))
 					m_LibraryPlaylist.SetActiveNormalFilteredIndex(0);
 			}
 			else
 			{
-				if(!tuniacApp.PlayEntry(m_LibraryPlaylist.GetEntryAtNormalFilteredIndex(0), false, false))
+				if(!tuniacApp.SelectEntry(m_LibraryPlaylist.GetEntryAtNormalFilteredIndex(0)))
 				m_LibraryPlaylist.SetActiveNormalFilteredIndex(0);
 			}
 			m_LibraryPlaylist.RebuildPlaylistArrays();

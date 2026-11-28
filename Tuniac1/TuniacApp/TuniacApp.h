@@ -228,5 +228,6 @@ public:
 
 	bool				GetArt(LPTSTR szSource);
 
+	bool				SelectEntry(IPlaylistEntry * pIPE);
 	bool				PlayEntry(IPlaylistEntry * pIPE, bool bStart, bool bAuto, bool bResetAudio = true, bool bRebuild = true);
 };
